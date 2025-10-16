@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANYTIME INVESTMENT</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ff4b5c, #ff7b8a);
+        color: white;
+        margin: 0;
+        padding: 0;
+    }
+    .container {
+        width: 95%;
+        max-width: 700px;
+        margin: 40px auto;
+        background: rgba(255,255,255,0.1);
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    h2, h3 {
+        text-align: center;
+    }
+    .hidden {
+        display: none;
+    }
+    input, button, textarea {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+    input {
+        background: #fff;
+    }
+    button {
+        background: #ff3366;
+        color: #fff;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #ff6688;
+    }
+    .plan {
+        background: rgba(255,255,255,0.2);
+        padding: 10px;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+    .nav {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 10px;
+    }
+    .nav button {
+        flex: 1;
+        margin: 2px;
+        background: #ff3366;
+    }
+    .task-area input {
+        background: #fff;
+        margin-bottom: 5px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container" id="auth">
+    <h2>ANYTIME INVESTMENT</h2>
+    <div id="register">
+        <h3>Register</h3>
+        <input type="text" id="regName" placeholder="Username">
+        <input type="text" id="regPhone" placeholder="Phone Number">
+        <input type="password" id="regPass" placeholder="Password">
+        <input type="password" id="regConfirm" placeholder="Confirm Password">
+        <button onclick="register()">Register</button>
+        <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+    </div>
+
+    <div id="login" class="hidden">
+        <h3>Login</h3>
+        <input type="text" id="loginPhone" placeholder="Phone Number">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p>No account? <a href="#" onclick="showRegister()">Register</a></p>
+    </div>
+</div>
+
+<div class="container hidden" id="dashboard">
+    <h2>Welcome to ANYTIME INVESTMENT</h2>
+    <p><b>User:</b> <span id="userName"></span></p>
+    <p><b>Balance:</b> UGX <span id="userBalance">20,000</span></p>
+
+    <div class="nav">
+        <button onclick="showSection('invest')">Invest</button>
+        <button onclick="showSection('deposit')">Deposit</button>
+        <button onclick="showSection('referral')">Referral</button>
+        <button onclick="showSection('withdraw')">Withdraw</button>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <!-- INVESTMENT PLANS -->
+    <div id="invest" class="section">
+        <h3>Investment Plans</h3>
+        <div id="plans"></div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div id="deposit" class="section hidden">
+        <h3>Deposit Funds</h3>
+        <p>Deposit on :</p>
+        <div style="background:#fff;color:#000;padding:10px;border-radius:8px;">
+            0394765652-Names: AMAANI LAWRENCE
+        </div>
+        <p>After depositing, enter your transaction ID below:</p>
+        <input type="text" id="txnId" placeholder="Enter Transaction ID">
+        <button onclick="confirmDeposit()">Confirm Deposit</button>
+    </div>
+
+    <!-- REFERRAL -->
+    <div id="referral" class="section hidden">
+        <h3>Your Referral Info</h3>
+        <p>Referral Link:</p>
+        <input type="text" readonly id="refLink">
+        <p>Total Referrals: <span id="refCount">0</span></p>
+        <p>Total Bonus: UGX <span id="refBonus">0</span></p>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div id="withdraw" class="section hidden">
+        <h3>Withdraw Funds</h3>
+        <input type="number" id="wdAmount" placeholder="Amount">
+        <input type="text" id="wdPhone" placeholder="Phone Number">
+        <input type="text" id="wdName" placeholder="Full Name">
+        <button onclick="requestWithdraw()">Request Withdraw</button>
+    </div>
+
+    <!-- TASK PAGE -->
+    <div id="taskPage" class="section hidden">
+        <h3 id="taskTitle">Tasks</h3>
+        <div id="taskInputs" class="task-area"></div>
+        <button onclick="submitTasks()">Submit Task</button>
+    </div>
+
+</div>
+
+<script>
+const plans = [
+  {name:'S-1', amount:90000, inserts:2},
+  {name:'S-2', amount:223000, inserts:3},
+  {name:'S-3', amount:525000, inserts:5},
+  {name:'S-4', amount:1593000, inserts:6},
+  {name:'S-5', amount:3982000, inserts:8},
+  {name:'S-6', amount:6000000, inserts:11}
+];
+let currentUser = null;
+let balance = 0;
+
+function showLogin(){
+  document.getElementById('register').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+function showRegister(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('register').classList.remove('hidden');
+}
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const confirm=document.getElementById('regConfirm').value;
+  if(!name||!phone||!pass||pass!==confirm){alert('Check inputs!');return;}
+  localStorage.setItem(phone,JSON.stringify({name,phone,pass,balance:0,refs:[],bonus:0}));
+  alert('Registered successfully! Now login.');
+  showLogin();
+}
+function login(){
+  const phone=document.getElementById('loginPhone').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const data=localStorage.getItem(phone);
+  if(!data){alert('User not found');return;}
+  const user=JSON.parse(data);
+  if(user.pass!==pass){alert('Wrong password');return;}
+  currentUser=user;
+  balance=user.balance;
+  document.getElementById('auth').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  document.getElementById('userName').innerText=user.name;
+  document.getElementById('userBalance').innerText=user.balance;
+  document.getElementById('refLink').value=location.href+'?ref='+phone;
+  loadPlans();
+}
+function logout(){
+  currentUser=null;
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('auth').classList.remove('hidden');
+}
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+function loadPlans(){
+  const planDiv=document.getElementById('plans');
+  planDiv.innerHTML='';
+  plans.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='plan';
+    div.innerHTML=`<h4>${p.name}</h4>
+      <p>Amount: UGX ${p.amount.toLocaleString()}</p>
+      <button onclick="invest('${p.name}',${p.amount},${p.inserts})">Invest Now</button>`;
+    planDiv.appendChild(div);
+  });
+}
+function invest(name,amount,inserts){
+  if(balance<amount){alert('Insufficient balance');return;}
+  balance-=amount;
+  currentUser.balance=balance;
+  localStorage.setItem(currentUser.phone,JSON.stringify(currentUser));
+  document.getElementById('userBalance').innerText=balance;
+  alert(`Investment in ${name} successful!`);
+  openTaskPage(name,inserts);
+}
+function openTaskPage(name,inserts){
+  showSection('taskPage');
+  document.getElementById('taskTitle').innerText=`${name} Tasks`;
+  const area=document.getElementById('taskInputs');
+  area.innerHTML='';
+  for(let i=0;i<inserts;i++){
+    const input=document.createElement('input');
+    input.placeholder=`TikTok link ${i+1}`;
+    area.appendChild(input);
+  }
+}
+function submitTasks(){
+  alert('Tasks submitted successfully! Earn Every 24Hrs');
+  showSection('invest');
+}
+function confirmDeposit(){
+  const id=document.getElementById('txnId').value.trim();
+  if(!id){alert('Enter transaction ID');return;}
+  balance+=
+  currentUser.balance=balance;
+  localStorage.setItem(currentUser.phone,JSON.stringify(currentUser));
+  document.getElementById('userBalance').innerText=balance;
+  alert('Deposit confirmed.');
+}
+function requestWithdraw(){
+  const amt=document.getElementById('wdAmount').value;
+  const ph=document.getElementById('wdPhone').value;
+  const nm=document.getElementById('wdName').value;
+  if(!amt||!ph||!nm){alert('Fill all fields');return;}
+  alert('Withdraw request sent!');
+}
+</script>
+
+</body>
+</html>
